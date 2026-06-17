@@ -1,0 +1,140 @@
+// Prisma schema for Monetizely — SaaS Quoting Tool
+// Uses PostgreSQL as the datasource
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Catalog Models ───────────────────────────────────────────────
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tiers    Tier[]
+  features Feature[]
+}
+
+model Tier {
+  id               String @id @default(cuid())
+  name             String // e.g. "Starter", "Growth", "Enterprise"
+  basePricePerSeat Float  // monthly price per seat
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  featureTiers FeatureTier[]
+  quotes       Quote[]
+
+  @@index([productId])
+}
+
+model Feature {
+  id   String @id @default(cuid())
+  name String // e.g. "Single Sign-On", "Custom Reports"
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  featureTiers FeatureTier[]
+
+  @@index([productId])
+}
+
+// Junction: how a Feature behaves in a given Tier
+enum FeatureAvailability {
+  INCLUDED
+  ADD_ON
+  NOT_AVAILABLE
+}
+
+// Pricing model for paid add-ons
+enum AddOnPricingModel {
+  FIXED_MONTHLY // flat $/month
+  PER_SEAT      // $/seat/month
+  PERCENTAGE    // % of the tier's base product cost
+}
+
+model FeatureTier {
+  id String @id @default(cuid())
+
+  featureId String
+  feature   Feature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  tierId String
+  tier   Tier @relation(fields: [tierId], references: [id], onDelete: Cascade)
+
+  availability FeatureAvailability @default(NOT_AVAILABLE)
+
+  // Only relevant when availability == ADD_ON
+  pricingModel AddOnPricingModel?
+  price        Float? // dollar amount or percentage value
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quoteAddOns QuoteAddOn[]
+
+  @@unique([featureId, tierId])
+  @@index([tierId])
+  @@index([featureId])
+}
+
+// ─── Quote Models ─────────────────────────────────────────────────
+
+enum TermLength {
+  MONTHLY
+  ANNUAL   // 15% discount on per-seat price
+  TWO_YEAR // 25% discount on per-seat price
+}
+
+model Quote {
+  id   String @id @default(cuid())
+  name String // e.g. "Acme Corp - Q3 2026 proposal"
+
+  tierId String
+  tier   Tier @relation(fields: [tierId], references: [id])
+
+  seats      Int
+  termLength TermLength
+
+  discountPercent Float @default(0) // optional overall discount (0–100)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addOns QuoteAddOn[]
+
+  @@index([tierId])
+}
+
+model QuoteAddOn {
+  id String @id @default(cuid())
+
+  quoteId String
+  quote   Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  featureTierId String
+  featureTier   FeatureTier @relation(fields: [featureTierId], references: [id])
+
+  // For PER_SEAT add-ons the analyst can specify a different seat count
+  seats Int?
+
+  createdAt DateTime @default(now())
+
+  @@unique([quoteId, featureTierId])
+  @@index([quoteId])
+}
