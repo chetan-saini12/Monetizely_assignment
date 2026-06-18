@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Monetizely — SaaS Quoting Tool
 
-## Getting Started
+A web application built to define pricing catalogs and generate professional SaaS pricing quotes.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 1. How to run the tool locally
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Follow these steps to set up and run the project locally on your system:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Prerequisites
+- **Node.js** (v18 or higher recommended)
+- **NPM** or **Yarn**
+- **PostgreSQL** instance running locally or hosted
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Setup Instructions
 
-## Learn More
+1. **Install Dependencies:**
+   Install the necessary packages using npm:
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Configure Environment Variables:**
+   - Copy the `.env.sample` file to create a `.env` file in the root directory:
+     ```bash
+     cp .env.sample .env
+     ```
+   - Open the `.env` file and configure your `DATABASE_URL` with your PostgreSQL connection string:
+     ```env
+     DATABASE_URL="postgresql://postgres:password@localhost:5432/monetizely?schema=public"
+     ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Set Up the Database & Generate Prisma Client:**
+   Initialize and run database migrations to create the tables in your PostgreSQL database, and generate the Prisma client:
+   ```bash
+   npx prisma db push
+   npx prisma generate
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Start the Development Server:**
+   Launch the Next.js development server:
+   ```bash
+   npm run dev
+   ```
+   Open your browser and navigate to [http://localhost:3000](http://localhost:3000) to view the application.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 2. What you would build next if you had more time
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+If given more time, the following features and enhancements would be prioritized:
+- **Manage Application through Redux**: Implement Redux (or Redux Toolkit) for robust, predictable, and centralized application state management.
+- **Implement pagination in all GET API routes**: Add pagination parameters (page, limit) to GET endpoints (such as products, features, tiers, and quotes) to handle larger datasets efficiently.
+- **Implement more cases in unit testing to test more thoroughly**: Set up a testing framework (like Jest or Vitest and React Testing Library) to cover edge cases, pricing calculations, API route validations, and interactive client components.
+
+---
+
+## 3. Development Process & Methodology
+
+### Core Implementation Workflow
+
+1. After Going through requirements, I got to know we have two different module Catalog and Quote.
+2. Define all the entities(Tables) and Relationship between them.
+3. Decide all the fields(column) for the tables.
+4. Start with catalogue module first because we need this in Quote module.
+    1. Decide the UI.
+    2. Based on UI and requirements. Define the API endpoints.
+    3. Build UI and integrate API endpoints. (give direction to ai coding tool)
+5. Repeat step 4 sub-steps for Quote Module.
+
+### How I Use AI Tools
+
+1. Create empty files for pages and api then ask AI agent to complete those based on requirements. This way we have more control over the app folder structure, making it highly manageable.
+2. Prompts should contain more technical instructions and exact file paths in which the AI agent will make changes. This minimizes AI hallucinations and ensures changes are done exactly where planned.
+3. Review any code before accepting the changes done by the AI Model (taking at most 5 minutes for 200–300 lines of code).
